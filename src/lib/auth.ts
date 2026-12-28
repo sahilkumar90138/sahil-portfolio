@@ -31,7 +31,7 @@ export async function verifyFirebaseAdminToken(idToken: string): Promise<{
   email?: string;
   error?: string;
 }> {
-  const auth = getFirebaseAdminAuth();
+  const auth = await getFirebaseAdminAuth();
   if (!auth) {
     return { ok: false, error: "Firebase Admin SDK is not configured." };
   }

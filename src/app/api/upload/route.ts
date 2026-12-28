@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     const bucketName =
       process.env.FIREBASE_STORAGE_BUCKET ||
       process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-    const storage = getFirebaseAdminStorage();
+    const storage = await getFirebaseAdminStorage();
 
     if (storage && bucketName) {
       const bucket = storage.bucket(bucketName);
