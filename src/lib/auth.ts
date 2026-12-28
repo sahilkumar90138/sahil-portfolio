@@ -1,9 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import {
-  getFirebaseAdminAuth,
-  isFirebaseAdminConfigured,
-} from "@/lib/firebase-admin";
+import { isFirebaseAdminConfigured } from "@/lib/firebase-admin";
 
 export const ADMIN_COOKIE_NAME = "sahil_admin_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
@@ -31,16 +28,34 @@ export async function verifyFirebaseAdminToken(idToken: string): Promise<{
   email?: string;
   error?: string;
 }> {
-  const auth = await getFirebaseAdminAuth();
-  if (!auth) {
-    return { ok: false, error: "Firebase Admin SDK is not configured." };
+  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  if (!apiKey) {
+    return { ok: false, error: "Firebase API key is not configured." };
   }
 
   try {
-    const decoded = await auth.verifyIdToken(idToken);
-    const allowedEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const userEmail = decoded.email?.trim().toLowerCase();
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      }
+    );
 
+    if (!res.ok) {
+      return { ok: false, error: "Invalid or expired Firebase ID token." };
+    }
+
+    const data = (await res.json()) as {
+      users?: Array<{ email?: string }>;
+    };
+    const userEmail = data.users?.[0]?.email?.trim().toLowerCase();
+    if (!userEmail) {
+      return { ok: false, error: "Unable to verify Firebase user email." };
+    }
+
+    const allowedEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     if (allowedEmail && userEmail !== allowedEmail) {
       return {
         ok: false,
@@ -48,9 +63,9 @@ export async function verifyFirebaseAdminToken(idToken: string): Promise<{
       };
     }
 
-    return { ok: true, email: decoded.email };
+    return { ok: true, email: userEmail };
   } catch {
-    return { ok: false, error: "Invalid or expired Firebase ID token." };
+    return { ok: false, error: "Failed to verify Firebase ID token." };
   }
 }
 
