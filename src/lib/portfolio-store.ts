@@ -42,12 +42,13 @@ const DEFAULT_PORTFOLIO: PortfolioData = {
   updatedAt: new Date().toISOString(),
 };
 
-/** Validates external HTTP(S) URLs or local /uploads/ paths; returns empty string if invalid. */
+/** Validates external HTTP(S) URLs, local /uploads/ paths, or base64 data:image URLs; returns empty string if invalid. */
 export function sanitizeUrl(raw?: string): string {
   if (!raw) return "";
   const trimmed = raw.trim();
   if (!trimmed) return "";
   if (trimmed.startsWith("/uploads/")) return trimmed;
+  if (trimmed.startsWith("data:image/")) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === "http:" || parsed.protocol === "https:") {
