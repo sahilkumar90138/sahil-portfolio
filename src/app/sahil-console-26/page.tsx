@@ -79,6 +79,7 @@ export default function AdminPage() {
   const [sName, setSName] = useState("");
   const [sCat, setSCat] = useState<SkillCategory>("Frontend");
   const [sLevel, setSLevel] = useState(80);
+  const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
 
   // Achievement form
   const [aTitle, setATitle] = useState("");
@@ -86,6 +87,7 @@ export default function AdminPage() {
   const [aDate, setADate] = useState("");
   const [aUrl, setAUrl] = useState("");
   const [aDesc, setADesc] = useState("");
+  const [editingAchievementId, setEditingAchievementId] = useState<string | null>(null);
 
   const showNotice = (msg: string) => {
     setErrorMsg("");
@@ -399,19 +401,32 @@ export default function AdminPage() {
   const handleAddSkill = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/skills", {
-      method: "POST",
+      method: editingSkillId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: sName, category: sCat, level: sLevel }),
+      body: JSON.stringify({
+        ...(editingSkillId ? { id: editingSkillId } : {}),
+        name: sName,
+        category: sCat,
+        level: sLevel,
+      }),
     });
     const json = await res.json();
     if (!res.ok) {
-      showError(json.error || "Could not add skill.");
+      showError(json.error || "Could not save skill.");
       return;
     }
-    setData(json.portfolio);
+    setData(editingSkillId ? json : json.portfolio);
+    setEditingSkillId(null);
     setSName("");
     setSLevel(80);
-    showNotice("Skill added.");
+    showNotice(editingSkillId ? "Skill updated!" : "Skill added.");
+  };
+
+  const startEditSkill = (s: PortfolioData["skills"][number]) => {
+    setEditingSkillId(s.id);
+    setSName(s.name);
+    setSCat(s.category);
+    setSLevel(s.level);
   };
 
   const handleDeleteSkill = async (id: string) => {
@@ -427,9 +442,10 @@ export default function AdminPage() {
   const handleAddAchievement = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/achievements", {
-      method: "POST",
+      method: editingAchievementId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        ...(editingAchievementId ? { id: editingAchievementId } : {}),
         title: aTitle,
         issuer: aIssuer,
         date: aDate,
@@ -439,16 +455,28 @@ export default function AdminPage() {
     });
     const json = await res.json();
     if (!res.ok) {
-      showError(json.error || "Could not add achievement.");
+      showError(json.error || "Could not save achievement.");
       return;
     }
-    setData(json.portfolio);
+    setData(editingAchievementId ? json : json.portfolio);
+    setEditingAchievementId(null);
     setATitle("");
     setAIssuer("");
     setADate("");
     setAUrl("");
     setADesc("");
-    showNotice("Achievement added.");
+    showNotice(
+      editingAchievementId ? "Achievement updated!" : "Achievement added."
+    );
+  };
+
+  const startEditAchievement = (a: PortfolioData["achievements"][number]) => {
+    setEditingAchievementId(a.id);
+    setATitle(a.title);
+    setAIssuer(a.issuer);
+    setADate(a.date || "");
+    setAUrl(a.url || "");
+    setADesc(a.description || "");
   };
 
   const handleDeleteAchievement = async (id: string) => {
@@ -1165,9 +1193,9 @@ export default function AdminPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-[#f4f4f6] py-2.5 text-xs font-medium uppercase tracking-wider text-[#0b0d12] hover:bg-[#e07a5f] cursor-pointer"
+                  className="w-full rounded-xl bg-[#f4f4f6] py-2.5 text-xs font-medium uppercase tracking-wider text-[#0b0d12] hover:bg-[#e07a5f] hover:text-white cursor-pointer"
                 >
-                  Add Skill
+                  {editingSkillId ? "Update Skill" : "Add Skill"}
                 </button>
               </form>
 
@@ -1183,13 +1211,24 @@ export default function AdminPage() {
                         ({s.category} · {s.level}%)
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSkill(s.id)}
-                      className="text-rose-600 hover:text-rose-700 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => startEditSkill(s)}
+                        aria-label={`Edit ${s.name}`}
+                        className="text-[#38bdf8] hover:text-white cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSkill(s.id)}
+                        aria-label={`Delete ${s.name}`}
+                        className="text-rose-600 hover:text-rose-700 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1244,7 +1283,9 @@ export default function AdminPage() {
                   type="submit"
                   className="w-full rounded-xl bg-[#38bdf8] py-2.5 text-xs font-medium uppercase tracking-wider text-[#0b0d12] hover:bg-[#f4f4f6] cursor-pointer"
                 >
-                  Add Achievement
+                  {editingAchievementId
+                    ? "Update Achievement"
+                    : "Add Achievement"}
                 </button>
               </form>
 
@@ -1258,13 +1299,24 @@ export default function AdminPage() {
                       <strong className="text-[#f4f4f6]">{a.title}</strong>{" "}
                       <span className="text-[#9ca3af]">— {a.issuer}</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteAchievement(a.id)}
-                      className="text-rose-600 hover:text-rose-700 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => startEditAchievement(a)}
+                        aria-label={`Edit ${a.title}`}
+                        className="text-[#38bdf8] hover:text-white cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAchievement(a.id)}
+                        aria-label={`Delete ${a.title}`}
+                        className="text-rose-600 hover:text-rose-700 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
