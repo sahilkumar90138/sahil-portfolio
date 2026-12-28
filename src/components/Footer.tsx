@@ -25,7 +25,11 @@ export function Footer({ profile }: { profile: ProfileData }) {
   const socialItems = [
     {
       label: "Email",
-      href: profile.email ? `mailto:${profile.email}` : "",
+      href: profile.email
+        ? `mailto:${profile.email}?subject=${encodeURIComponent(
+            "Portfolio Inquiry — Sahil Vishwas"
+          )}`
+        : "",
       external: false,
       colorClass: "text-[#f4f4f6] hover:border-[#e07a5f]/60 hover:text-[#e07a5f]",
       icon: <Mail className="h-4 w-4 shrink-0" />,

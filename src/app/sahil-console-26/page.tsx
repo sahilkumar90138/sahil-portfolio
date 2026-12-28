@@ -1338,6 +1338,26 @@ export default function AdminPage() {
                   className="w-full rounded-xl bg-[#1a202e] border border-white/12 px-3.5 py-2.5 text-sm text-[#f4f4f6]"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-mono-tech text-[#9ca3af] mb-1">
+                  X / Twitter URL
+                </label>
+                <input
+                  type="url"
+                  value={data.profile.xUrl || ""}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: {
+                        ...data.profile,
+                        xUrl: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="https://x.com/..."
+                  className="w-full rounded-xl bg-[#1a202e] border border-white/12 px-3.5 py-2.5 text-sm text-[#f4f4f6]"
+                />
+              </div>
             </div>
 
             <button

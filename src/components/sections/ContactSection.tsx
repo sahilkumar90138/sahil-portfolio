@@ -56,21 +56,32 @@ export function ContactSection({
           {hasAnyLink ? (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               {profile.email && (
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#f4f4f6] px-5 py-3 text-sm font-medium text-[#0b0d12] hover:bg-[#e07a5f] hover:text-white transition-colors cursor-pointer"
-                >
-                  <Mail className="h-4 w-4 shrink-0" />
-                  <span className="truncate max-w-[220px] sm:max-w-none">
-                    {profile.email}
-                  </span>
-                  {copied ? (
-                    <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 opacity-70 shrink-0" />
-                  )}
-                </button>
+                <div className="inline-flex items-center rounded-full bg-[#f4f4f6] text-[#0b0d12] overflow-hidden">
+                  <a
+                    href={`mailto:${profile.email}?subject=${encodeURIComponent(
+                      "Portfolio Inquiry — Sahil Vishwas"
+                    )}`}
+                    className="inline-flex items-center gap-2.5 pl-5 pr-3 py-3 text-sm font-medium hover:bg-[#e07a5f] hover:text-white transition-colors"
+                  >
+                    <Mail className="h-4 w-4 shrink-0" />
+                    <span className="truncate max-w-[200px] sm:max-w-none">
+                      {profile.email}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email"
+                    title="Copy email"
+                    className="pr-4 pl-2 py-3 border-l border-black/10 hover:bg-black/10 transition-colors cursor-pointer"
+                  >
+                    {copied ? (
+                      <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 opacity-70 shrink-0" />
+                    )}
+                  </button>
+                </div>
               )}
 
               {profile.whatsappUrl && (
