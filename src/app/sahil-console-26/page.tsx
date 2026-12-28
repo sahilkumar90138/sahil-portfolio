@@ -21,6 +21,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  Pencil,
   Plus,
   Shield,
   Trash2,
@@ -61,6 +62,7 @@ export default function AdminPage() {
   const [pGithub, setPGithub] = useState("");
   const [pImage, setPImage] = useState("");
   const [pFeatured, setPFeatured] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   // Course form
@@ -71,6 +73,7 @@ export default function AdminPage() {
   const [cUrl, setCUrl] = useState("");
   const [cSkills, setCSkills] = useState("");
   const [cDesc, setCDesc] = useState("");
+  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
 
   // Skill form
   const [sName, setSName] = useState("");
@@ -271,28 +274,31 @@ export default function AdminPage() {
 
   const handleAddProject = async (e: React.FormEvent) => {
     e.preventDefault();
+    const payload = {
+      ...(editingProjectId ? { id: editingProjectId } : {}),
+      title: pTitle,
+      description: pDesc,
+      techStack: pTech
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+      liveUrl: pLive,
+      githubUrl: pGithub,
+      imageUrl: pImage,
+      featured: pFeatured,
+    };
     const res = await fetch("/api/projects", {
-      method: "POST",
+      method: editingProjectId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: pTitle,
-        description: pDesc,
-        techStack: pTech
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-        liveUrl: pLive,
-        githubUrl: pGithub,
-        imageUrl: pImage,
-        featured: pFeatured,
-      }),
+      body: JSON.stringify(payload),
     });
     const json = await res.json();
     if (!res.ok) {
-      showError(json.error || "Could not add project.");
+      showError(json.error || "Could not save project.");
       return;
     }
-    setData(json.portfolio);
+    setData(editingProjectId ? json : json.portfolio);
+    setEditingProjectId(null);
     setPTitle("");
     setPDesc("");
     setPTech("");
@@ -300,7 +306,23 @@ export default function AdminPage() {
     setPGithub("");
     setPImage("");
     setPFeatured(false);
-    showNotice("Project published to portfolio!");
+    showNotice(
+      editingProjectId
+        ? "Project updated!"
+        : "Project published to portfolio!"
+    );
+  };
+
+  const startEditProject = (p: PortfolioData["projects"][number]) => {
+    setEditingProjectId(p.id);
+    setPTitle(p.title);
+    setPDesc(p.description);
+    setPTech(p.techStack.join(", "));
+    setPLive(p.liveUrl || "");
+    setPGithub(p.githubUrl || "");
+    setPImage(p.imageUrl || "");
+    setPFeatured(Boolean(p.featured));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDeleteProject = async (id: string) => {
@@ -315,28 +337,31 @@ export default function AdminPage() {
 
   const handleAddCourse = async (e: React.FormEvent) => {
     e.preventDefault();
+    const payload = {
+      ...(editingCourseId ? { id: editingCourseId } : {}),
+      title: cTitle,
+      provider: cProvider,
+      status: cStatus,
+      completionDate: cDate,
+      certificateUrl: cUrl,
+      description: cDesc,
+      skills: cSkills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
     const res = await fetch("/api/courses", {
-      method: "POST",
+      method: editingCourseId ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: cTitle,
-        provider: cProvider,
-        status: cStatus,
-        completionDate: cDate,
-        certificateUrl: cUrl,
-        description: cDesc,
-        skills: cSkills
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      }),
+      body: JSON.stringify(payload),
     });
     const json = await res.json();
     if (!res.ok) {
-      showError(json.error || "Could not add course.");
+      showError(json.error || "Could not save course.");
       return;
     }
-    setData(json.portfolio);
+    setData(editingCourseId ? json : json.portfolio);
+    setEditingCourseId(null);
     setCTitle("");
     setCProvider("");
     setCStatus("In Progress");
@@ -344,7 +369,21 @@ export default function AdminPage() {
     setCUrl("");
     setCSkills("");
     setCDesc("");
-    showNotice("Course added to portfolio!");
+    showNotice(
+      editingCourseId ? "Course updated!" : "Course added to portfolio!"
+    );
+  };
+
+  const startEditCourse = (c: PortfolioData["courses"][number]) => {
+    setEditingCourseId(c.id);
+    setCTitle(c.title);
+    setCProvider(c.provider);
+    setCStatus(c.status);
+    setCDate(c.completionDate || "");
+    setCUrl(c.certificateUrl || "");
+    setCSkills(c.skills.join(", "));
+    setCDesc(c.description || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDeleteCourse = async (id: string) => {
@@ -669,10 +708,30 @@ export default function AdminPage() {
               onSubmit={handleAddProject}
               className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4 self-start"
             >
-              <h2 className="font-display text-xl font-bold text-[#f4f4f6] flex items-center gap-2">
-                <Plus className="h-5 w-5 text-[#e07a5f]" />
-                Add New Project
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-xl font-bold text-[#f4f4f6] flex items-center gap-2">
+                  <Plus className="h-5 w-5 text-[#e07a5f]" />
+                  {editingProjectId ? "Edit Project" : "Add New Project"}
+                </h2>
+                {editingProjectId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingProjectId(null);
+                      setPTitle("");
+                      setPDesc("");
+                      setPTech("");
+                      setPLive("");
+                      setPGithub("");
+                      setPImage("");
+                      setPFeatured(false);
+                    }}
+                    className="text-xs font-mono-tech text-[#9ca3af] hover:text-[#f4f4f6] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
 
               <div>
                 <label className="block text-xs font-mono-tech text-[#9ca3af] mb-1.5">
@@ -789,9 +848,9 @@ export default function AdminPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-r bg-[#f4f4f6] py-3.5 text-sm font-medium text-[#0b0d12] hover:bg-[#e07a5f] hover:brightness-110 transition-all cursor-pointer"
+                className="w-full rounded-xl bg-[#f4f4f6] py-3.5 text-sm font-medium text-[#0b0d12] hover:bg-[#e07a5f] hover:text-white transition-all cursor-pointer"
               >
-                Publish Project
+                {editingProjectId ? "Update Project" : "Publish Project"}
               </button>
             </form>
 
@@ -823,14 +882,24 @@ export default function AdminPage() {
                         <h3 className="font-display text-lg font-bold text-[#f4f4f6]">
                           {p.title}
                         </h3>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProject(p.id)}
-                          aria-label={`Delete ${p.title}`}
-                          className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-500/10 cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => startEditProject(p)}
+                            aria-label={`Edit ${p.title}`}
+                            className="rounded-lg p-1.5 text-[#38bdf8] hover:bg-[#38bdf8]/15 cursor-pointer"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProject(p.id)}
+                            aria-label={`Delete ${p.title}`}
+                            className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
                       <p className="mt-1 text-xs text-[#cbd5e1] line-clamp-2">
                         {p.description}
@@ -872,10 +941,32 @@ export default function AdminPage() {
               onSubmit={handleAddCourse}
               className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4 self-start"
             >
-              <h2 className="font-display text-xl font-bold text-[#f4f4f6] flex items-center gap-2">
-                <Plus className="h-5 w-5 text-[#e07a5f]" />
-                Add Course / Certification
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-xl font-bold text-[#f4f4f6] flex items-center gap-2">
+                  <Plus className="h-5 w-5 text-[#e07a5f]" />
+                  {editingCourseId
+                    ? "Edit Course"
+                    : "Add Course / Certification"}
+                </h2>
+                {editingCourseId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCourseId(null);
+                      setCTitle("");
+                      setCProvider("");
+                      setCStatus("In Progress");
+                      setCDate("");
+                      setCUrl("");
+                      setCSkills("");
+                      setCDesc("");
+                    }}
+                    className="text-xs font-mono-tech text-[#9ca3af] hover:text-[#f4f4f6] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
 
               <div>
                 <label className="block text-xs font-mono-tech text-[#9ca3af] mb-1.5">
@@ -976,9 +1067,9 @@ export default function AdminPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-r bg-[#f4f4f6] py-3.5 text-sm font-medium text-[#0b0d12] hover:bg-[#e07a5f] hover:brightness-110 transition-all cursor-pointer"
+                className="w-full rounded-xl bg-[#f4f4f6] py-3.5 text-sm font-medium text-[#0b0d12] hover:bg-[#e07a5f] hover:text-white transition-all cursor-pointer"
               >
-                Add Course
+                {editingCourseId ? "Update Course" : "Add Course"}
               </button>
             </form>
 
@@ -1010,14 +1101,24 @@ export default function AdminPage() {
                         </p>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteCourse(c.id)}
-                      aria-label={`Delete ${c.title}`}
-                      className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-500/10 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => startEditCourse(c)}
+                        aria-label={`Edit ${c.title}`}
+                        className="rounded-lg p-1.5 text-[#38bdf8] hover:bg-[#38bdf8]/15 cursor-pointer"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCourse(c.id)}
+                        aria-label={`Delete ${c.title}`}
+                        className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
