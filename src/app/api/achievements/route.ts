@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { addAchievement, deleteAchievement } from "@/lib/portfolio-store";
+import {
+  addAchievement,
+  deleteAchievement,
+  updateAchievement,
+} from "@/lib/portfolio-store";
 
 export async function POST(req: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -32,6 +36,39 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(result, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  }
+}
+
+export async function PATCH(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const body = (await req.json()) as {
+      id?: string;
+      title?: string;
+      issuer?: string;
+      date?: string;
+      description?: string;
+      url?: string;
+    };
+    if (!body.id) {
+      return NextResponse.json(
+        { error: "Achievement id required." },
+        { status: 400 }
+      );
+    }
+    const { id, ...patch } = body;
+    const updated = await updateAchievement(id, patch);
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Achievement not found." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }

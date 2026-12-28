@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { addSkill, deleteSkill } from "@/lib/portfolio-store";
+import { addSkill, deleteSkill, updateSkill } from "@/lib/portfolio-store";
 import type { SkillCategory } from "@/types/portfolio";
 
 const VALID_CATEGORIES: SkillCategory[] = [
@@ -40,6 +40,31 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(result, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  }
+}
+
+export async function PATCH(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const body = (await req.json()) as {
+      id?: string;
+      name?: string;
+      category?: SkillCategory;
+      level?: number;
+    };
+    if (!body.id) {
+      return NextResponse.json({ error: "Skill id required." }, { status: 400 });
+    }
+    const { id, ...patch } = body;
+    const updated = await updateSkill(id, patch);
+    if (!updated) {
+      return NextResponse.json({ error: "Skill not found." }, { status: 404 });
+    }
+    return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }

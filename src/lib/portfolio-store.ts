@@ -288,6 +288,26 @@ export async function addSkill(
   return { portfolio, skill };
 }
 
+export async function updateSkill(
+  id: string,
+  patch: Partial<Omit<SkillItem, "id">>
+): Promise<PortfolioData | null> {
+  const data = await getPortfolioData();
+  const idx = data.skills.findIndex((s) => s.id === id);
+  if (idx === -1) return null;
+  const current = data.skills[idx];
+  data.skills[idx] = {
+    ...current,
+    ...patch,
+    name: patch.name !== undefined ? patch.name.trim() : current.name,
+    level:
+      patch.level !== undefined
+        ? Math.max(10, Math.min(100, Number(patch.level) || 75))
+        : current.level,
+  };
+  return savePortfolioData(data);
+}
+
 export async function deleteSkill(id: string): Promise<PortfolioData | null> {
   const data = await getPortfolioData();
   const before = data.skills.length;
@@ -311,6 +331,24 @@ export async function addAchievement(
   data.achievements.unshift(achievement);
   const portfolio = await savePortfolioData(data);
   return { portfolio, achievement };
+}
+
+export async function updateAchievement(
+  id: string,
+  patch: Partial<Omit<AchievementItem, "id">>
+): Promise<PortfolioData | null> {
+  const data = await getPortfolioData();
+  const idx = data.achievements.findIndex((a) => a.id === id);
+  if (idx === -1) return null;
+  const current = data.achievements[idx];
+  data.achievements[idx] = {
+    ...current,
+    ...patch,
+    title: patch.title !== undefined ? patch.title.trim() : current.title,
+    issuer: patch.issuer !== undefined ? patch.issuer.trim() : current.issuer,
+    url: patch.url !== undefined ? sanitizeUrl(patch.url) : current.url,
+  };
+  return savePortfolioData(data);
 }
 
 export async function deleteAchievement(
