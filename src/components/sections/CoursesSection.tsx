@@ -20,7 +20,7 @@ export function CoursesSection({
   courses: CourseItem[];
 }) {
   return (
-    <section id="courses" className="relative py-24 sm:py-32">
+    <section id="courses" className="relative py-14 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div>
           <span className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.22em] text-[#e07a5f]">

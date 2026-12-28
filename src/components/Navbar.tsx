@@ -98,18 +98,18 @@ export function Navbar({ onOpenAI }: { onOpenAI?: () => void }) {
         </nav>
 
         {mobileOpen && (
-          <div className="mt-2 rounded-3xl glass-panel p-4 md:hidden flex flex-col gap-1.5">
+          <div className="mt-2 rounded-3xl bg-[#0f131c]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-4 md:hidden flex flex-col gap-1.5">
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#17161b] hover:bg-[#ede8e0]"
+                className="rounded-2xl px-4 py-2.5 text-sm font-medium text-[#f4f4f6] bg-white/[0.03] hover:bg-[#1a202e] hover:text-[#e07a5f] transition-colors"
               >
                 {item.label}
               </a>
             ))}
-            <div className="grid grid-cols-2 gap-2 pt-3 mt-1 border-t border-black/10">
+            <div className="grid grid-cols-2 gap-2.5 pt-3 mt-1.5 border-t border-white/10">
               {onOpenAI && (
                 <button
                   type="button"
@@ -117,7 +117,7 @@ export function Navbar({ onOpenAI }: { onOpenAI?: () => void }) {
                     setMobileOpen(false);
                     onOpenAI();
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#17161b] px-3 py-2.5 text-xs font-medium text-[#f6f3ee]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#e07a5f] px-3 py-2.5 text-xs font-semibold text-white"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   SAHIL AI
@@ -126,7 +126,7 @@ export function Navbar({ onOpenAI }: { onOpenAI?: () => void }) {
               <Link
                 href="/sahil-console-26"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-black/15 bg-white px-3 py-2.5 text-xs font-medium text-[#17161b]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-white/15 bg-[#1a202e] px-3 py-2.5 text-xs font-semibold text-[#f4f4f6]"
               >
                 <Lock className="h-3.5 w-3.5" />
                 Admin

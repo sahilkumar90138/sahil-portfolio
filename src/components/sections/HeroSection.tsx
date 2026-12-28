@@ -51,7 +51,7 @@ export function HeroSection({
     <section
       id="hero"
       ref={containerRef}
-      className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden"
+      className="relative min-h-[82vh] sm:min-h-screen flex items-center pt-24 pb-10 sm:pt-28 sm:pb-16 overflow-hidden"
     >
       <WebGLErrorBoundary>
         <HeroCanvas />
@@ -59,10 +59,10 @@ export function HeroSection({
 
       <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <div className="hero-stagger inline-flex flex-wrap items-center gap-2 rounded-full border border-white/10 bg-[#131722]/80 backdrop-blur-md px-4 py-1.5 text-xs font-mono-tech uppercase tracking-[0.18em] text-[#9ca3af] mb-6 shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-[#38bdf8]" />
+          <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl sm:rounded-full border border-white/10 bg-[#131722]/85 backdrop-blur-md px-3.5 py-2 text-[11px] sm:text-xs font-mono-tech uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#cbd5e1] mb-5 sm:mb-6 shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-[#38bdf8] shrink-0" />
             <span>{profile.identity}</span>
-            <span className="text-black/25">·</span>
+            <span className="text-white/25 hidden sm:inline">·</span>
             <span className="text-[#e07a5f] font-medium">{profile.field}</span>
           </div>
 

@@ -21,7 +21,8 @@ function SculpturalForm({
         ? Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.4)
         : 0;
 
-    const baseX = isMobile ? 0 : 1.45;
+    const baseX = isMobile ? 0.55 : 1.45;
+    const baseY = isMobile ? 0.75 : 0;
 
     if (!reducedMotion && groupRef.current && knotRef.current) {
       knotRef.current.rotation.y += delta * 0.22;
@@ -30,7 +31,9 @@ function SculpturalForm({
       // Magnetic attraction toward the mouse pointer + gentle float
       const attractX = baseX + state.pointer.x * (isMobile ? 0.35 : 0.85);
       const attractY =
-        Math.sin(t * 1.1) * 0.12 + state.pointer.y * (isMobile ? 0.25 : 0.65);
+        baseY +
+        Math.sin(t * 1.1) * 0.12 +
+        state.pointer.y * (isMobile ? 0.25 : 0.65);
 
       groupRef.current.position.x = THREE.MathUtils.lerp(
         groupRef.current.position.x,
@@ -65,7 +68,11 @@ function SculpturalForm({
   });
 
   return (
-    <group ref={groupRef} position={[isMobile ? 0 : 1.45, 0, 0]}>
+    <group
+      ref={groupRef}
+      position={[isMobile ? 0.55 : 1.45, isMobile ? 0.75 : 0, isMobile ? -0.5 : 0]}
+      scale={isMobile ? 0.58 : 1}
+    >
       {/* Warm Ceramic / Brushed Bronze Sculpture */}
       <mesh ref={knotRef}>
         <torusKnotGeometry args={[1.05, 0.34, 128, 24]} />
@@ -120,7 +127,7 @@ export default function HeroCanvas() {
 
   return (
     <div
-      className="absolute inset-0 pointer-events-none opacity-85"
+      className="absolute inset-0 pointer-events-none opacity-65 sm:opacity-85"
       aria-hidden="true"
     >
       <Canvas
