@@ -19,13 +19,11 @@ export function Card3D({
       style={
         hovered
           ? {
-              transform:
-                "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-4px) scale(1.015)",
-              transformStyle: "preserve-3d",
+              transform: "translateY(-4px)",
             }
           : undefined
       }
-      className={`relative transition-all duration-300 ease-out will-change-transform ${
+      className={`relative transition-all duration-300 ease-out ${
         hovered ? "" : "card-3d-idle"
       } ${className}`}
     >
