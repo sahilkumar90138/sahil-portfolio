@@ -27,13 +27,39 @@ const CATEGORIES = [
   "Tools",
 ] as const;
 
+const TOOL_KEYWORDS = [
+  "git",
+  "github",
+  "docker",
+  "vs code",
+  "vscode",
+  "postman",
+  "figma",
+  "vercel",
+  "linux",
+  "firebase",
+  "npm",
+  "vite",
+  "webpack",
+  "bash",
+  "terminal",
+];
+
+function getDisplayCategory(skill: SkillItem): string {
+  if ((skill.category as string) !== "Core CS & Tools") {
+    return skill.category;
+  }
+  const lower = skill.name.toLowerCase();
+  return TOOL_KEYWORDS.some((kw) => lower.includes(kw)) ? "Tools" : "Core CS";
+}
+
 export function SkillsSection({ skills }: { skills: SkillItem[] }) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
   const filtered =
     activeCategory === "All"
       ? skills
-      : skills.filter((s) => s.category === activeCategory);
+      : skills.filter((s) => getDisplayCategory(s) === activeCategory);
 
   return (
     <section id="skills" className="relative py-14 sm:py-28">

@@ -13,7 +13,7 @@ const CATEGORY_NODES: {
   { label: "Backend", color: "#2c5e4f", position: [1.4, 0.6, -0.2] },
   { label: "3D & Motion", color: "#c98a4b", position: [-1.1, -0.8, 0.4] },
   { label: "Core CS", color: "#3d3a4b", position: [1.2, -0.75, 0.2] },
-  { label: "Tools", color: "#6b5b95", position: [0.0, 1.35, -0.2] },
+  { label: "Tools", color: "#6b5b95", position: [0.0, 0.0, 0.5] },
 ];
 
 function SkillNode({
