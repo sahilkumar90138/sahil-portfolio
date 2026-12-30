@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, JetBrains_Mono, Playfair_Display, Space_Grotesk, Syne } from "next/font/google";
+import { JetBrains_Mono, Outfit, Playfair_Display, Plus_Jakarta_Sans, Syne } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
+const geistSans = Plus_Jakarta_Sans({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = Outfit({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
