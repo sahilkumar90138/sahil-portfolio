@@ -142,7 +142,7 @@ export function SkillsSection({ skills }: { skills: SkillItem[] }) {
                           </span>
                         </div>
                         <p className="mt-1 text-[11px] font-mono-tech uppercase tracking-wider text-[#9ca3af]">
-                          {skill.category}
+                          {getDisplayCategory(skill)}
                         </p>
                         <div className="mt-3 h-1.5 w-full rounded-full bg-[#1a202e] overflow-hidden">
                           <div
