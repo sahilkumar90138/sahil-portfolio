@@ -1180,7 +1180,8 @@ export default function AdminPage() {
                     <option value="Frontend">Frontend</option>
                     <option value="Backend">Backend</option>
                     <option value="3D & Motion">3D &amp; Motion</option>
-                    <option value="Core CS & Tools">Core CS &amp; Tools</option>
+                    <option value="Core CS">Core CS</option>
+                    <option value="Tools">Tools</option>
                   </select>
                   <input
                     type="number"

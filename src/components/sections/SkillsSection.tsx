@@ -23,7 +23,8 @@ const CATEGORIES = [
   "Frontend",
   "Backend",
   "3D & Motion",
-  "Core CS & Tools",
+  "Core CS",
+  "Tools",
 ] as const;
 
 export function SkillsSection({ skills }: { skills: SkillItem[] }) {

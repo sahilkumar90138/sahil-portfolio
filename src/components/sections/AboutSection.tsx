@@ -52,7 +52,7 @@ export function AboutSection({ data }: { data: PortfolioData }) {
               <Card3D intensity={14} className="rounded-2xl">
                 <div className="glass-card rounded-2xl p-4 h-full">
                   <p className="font-display text-2xl sm:text-3xl font-bold text-[#f4f4f6]">
-                    {skills.length}
+                    {new Set(skills.map((s) => s.name.trim().toLowerCase())).size}
                   </p>
                   <p className="mt-1 text-xs font-mono-tech text-[#9ca3af]">
                     Skills

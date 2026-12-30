@@ -28,7 +28,8 @@ export type SkillCategory =
   | "Frontend"
   | "Backend"
   | "3D & Motion"
-  | "Core CS & Tools";
+  | "Core CS"
+  | "Tools";
 
 export interface SkillItem {
   id: string;

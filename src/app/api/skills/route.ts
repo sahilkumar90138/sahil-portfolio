@@ -7,7 +7,8 @@ const VALID_CATEGORIES: SkillCategory[] = [
   "Frontend",
   "Backend",
   "3D & Motion",
-  "Core CS & Tools",
+  "Core CS",
+  "Tools",
 ];
 
 export async function POST(req: Request) {
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
 
     const category = VALID_CATEGORIES.includes(body.category as SkillCategory)
       ? (body.category as SkillCategory)
-      : "Core CS & Tools";
+      : "Core CS";
 
     const result = await addSkill({
       name: body.name,
