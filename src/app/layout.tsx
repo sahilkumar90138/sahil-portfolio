@@ -34,7 +34,7 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  title: "SAHIL VISHWAS — Portfolio",
+  title: "Sahil Vishwas",
   description:
     "Interactive 3D portfolio of Sahil Vishwas, Student & Aspiring Developer in Computer Science & Engineering.",
   keywords: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     "Next.js",
   ],
   openGraph: {
-    title: "SAHIL VISHWAS — Interactive Portfolio",
+    title: "Sahil Vishwas",
     description:
       "Student & Aspiring Developer | Computer Science & Engineering",
     type: "website",
