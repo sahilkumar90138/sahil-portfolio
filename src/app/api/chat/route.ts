@@ -99,7 +99,8 @@ function generateGroundedReply(query: string, data: PortfolioData): string {
     return `You can reach Sahil via:\n${parts.join("\n")}`;
   }
 
-  return `**${profile.name}** is a **${profile.identity}** in **${profile.field}**.\n\n${profile.about}\n\nCurrently on his portfolio: **${projects.length}** project(s), **${courses.length}** course(s), **${skills.length}** skill(s), and **${achievements.length}** achievement(s). Ask me about any of these!`;
+  const uniqueSkillCount = new Set(skills.map((s) => s.name.trim().toLowerCase())).size;
+  return `**${profile.name}** is a **${profile.identity}** in **${profile.field}**.\n\n${profile.about}\n\nCurrently on his portfolio: **${projects.length}** project(s), **${courses.length}** course(s), **${uniqueSkillCount}** skill(s), and **${achievements.length}** achievement(s). Ask me about any of these!`;
 }
 
 function streamTextResponse(text: string): Response {
